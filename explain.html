@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Game — Study Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Courier New', monospace;
+    background: #0a0a12;
+    color: #c8d0e0;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: #0d0d1a;
+    border-bottom: 1px solid #00ff8830;
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 {
+    font-size: 1.1rem;
+    color: #00ff88;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  header p {
+    font-size: 0.75rem;
+    color: #556;
+    margin-top: 2px;
+  }
+  .badge {
+    margin-left: auto;
+    background: #ff4422;
+    color: #fff;
+    font-size: 0.68rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .layout {
+    display: flex;
+    max-width: 1100px;
+    margin: 0 auto;
+    min-height: calc(100vh - 68px);
+  }
+
+  nav {
+    width: 210px;
+    flex-shrink: 0;
+    padding: 1.5rem 0;
+    border-right: 1px solid #1a1a2a;
+    position: sticky;
+    top: 68px;
+    height: calc(100vh - 68px);
+    overflow-y: auto;
+  }
+
+  nav .section-label {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #334;
+    padding: 0.5rem 1.2rem 0.3rem;
+    margin-top: 0.5rem;
+  }
+
+  nav button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    color: #778;
+    padding: 0.45rem 1.2rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    line-height: 1.4;
+  }
+  nav button:hover { color: #aac; background: #ffffff05; }
+  nav button.active { color: #00ff88; border-left-color: #00ff88; background: #00ff8808; }
+
+  main {
+    flex: 1;
+    padding: 2rem 2.5rem 4rem;
+    overflow-y: auto;
+    max-width: 860px;
+  }
+
+  .topic { display: none; }
+  .topic.active { display: block; }
+
+  .topic-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #1a1a2a;
+  }
+  .topic-number {
+    font-size: 0.65rem;
+    color: #00ff8866;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .topic-header h2 {
+    font-size: 1.3rem;
+    color: #e0e8f0;
+    font-weight: normal;
+    letter-spacing: 0.05em;
+  }
+  .topic-header .subtitle {
+    font-size: 0.78rem;
+    color: #556;
+    margin-top: 0.3rem;
+  }
+
+  .q-block {
+    background: #0d0d1a;
+    border: 1px solid #1a1a2a;
+    border-radius: 8px;
+    margin-bottom: 1.2rem;
+    overflow: hidden;
+  }
+  .q-block.warn { border-color: #ff442233; }
+  .q-block.tip { border-color: #00ff8822; }
+
+  .q-head {
+    padding: 0.85rem 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    user-select: none;
+  }
+  .q-head:hover { background: #ffffff04; }
+  .q-icon {
+    font-size: 0.7rem;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    flex-shrink: 0;
+    margin-top: 2px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .q-icon.q { background: #00ccff22; color: #00ccff; }
+  .q-icon.a { background: #00ff8822; color: #00ff88; }
+  .q-icon.w { background: #ff442222; color: #ff4422; }
+  .q-text {
+    font-size: 0.83rem;
+    color: #99aabb;
+    line-height: 1.5;
+    flex: 1;
+  }
+  .q-arrow {
+    font-size: 0.7rem;
+    color: #334;
+    flex-shrink: 0;
+    margin-top: 3px;
+    transition: transform 0.2s;
+  }
+  .q-block.open .q-arrow { transform: rotate(90deg); }
+
+  .q-body {
+    display: none;
+    padding: 0 1.1rem 1rem 1.1rem;
+  }
+  .q-block.open .q-body { display: block; }
+
+  code {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    background: #ffffff0a;
+    color: #ffdd88;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  pre {
+    background: #06060f;
+    border: 1px solid #1a1a2a;
+    border-radius: 6px;
+    padding: 0.9rem 1rem;
+    margin: 0.7rem 0;
+    overflow-x: auto;
+    font-size: 0.77rem;
+    line-height: 1.6;
+    color: #aabbcc;
+  }
+  pre .cm { color: #445566; font-style: italic; }
+  pre .kw { color: #00ccff; }
+  pre .fn { color: #00ff88; }
+  pre .num { color: #ffdd88; }
+  pre .str { color: #ff8866; }
+
+  .answer-text {
+    font-size: 0.83rem;
+    color: #8899aa;
+    line-height: 1.7;
+    margin-bottom: 0.6rem;
+  }
+  .answer-text strong { color: #c8d0e0; font-weight: normal; }
+
+  .highlight-box {
+    border-left: 2px solid #00ff88;
+    padding: 0.6rem 1rem;
+    margin: 0.8rem 0;
+    background: #00ff8806;
+    font-size: 0.8rem;
+    color: #99bbaa;
+    line-height: 1.6;
+  }
+  .highlight-box.warn {
+    border-left-color: #ff4422;
+    background: #ff442206;
+    color: #bbaa99;
+  }
+  .highlight-box.blue {
+    border-left-color: #00ccff;
+    background: #00ccff06;
+    color: #99aabb;
+  }
+
+  .nav-footer {
+    display: flex;
+    gap: 0.7rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #1a1a2a;
+  }
+  .nav-btn {
+    background: #0d0d1a;
+    border: 1px solid #1a1a2a;
+    border-radius: 6px;
+    color: #556;
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .nav-btn:hover { color: #00ff88; border-color: #00ff8844; }
+  .nav-btn.primary { color: #00ff88; border-color: #00ff8844; margin-left: auto; }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.6rem 0;
+  }
+  .pill {
+    font-size: 0.7rem;
+    padding: 2px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+  .pill.green { color: #00ff88; border-color: #00ff8844; background: #00ff8808; }
+  .pill.blue { color: #00ccff; border-color: #00ccff44; background: #00ccff08; }
+  .pill.red { color: #ff4422; border-color: #ff442244; background: #ff442208; }
+  .pill.yellow { color: #ffdd00; border-color: #ffdd0044; background: #ffdd0008; }
+
+  .progress-bar {
+    height: 2px;
+    background: #1a1a2a;
+    margin-bottom: 1.5rem;
+    border-radius: 2px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #00ff88;
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #1a1a2a; border-radius: 4px; }
+
+  @media (max-width: 700px) {
+    nav { display: none; }
+    main { padding: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Space Shooter — Code Study Guide</h1>
+    <p>For teacher Q&amp;A and peer explanations</p>
+  </div>
+  <div class="badge">Exam Prep</div>
+</header>
+
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main">
+    <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+    <div id="topics"></div>
+  </main>
+</div>
+
+<script>
+const topics = [
+  {
+    id: "canvas",
+    label: "Two Canvases",
+    category: "Setup",
+    title: "Why two separate canvases?",
+    subtitle: "starCanvas behind myCanvas — purpose and setup",
+    qas: [
+      {
+        type: "q",
+        q: "Why are there two canvas elements instead of one?",
+        a: `The stars are drawn on a <code>starCanvas</code> that sits <strong>behind</strong> the main game canvas. This is a separation-of-concerns decision: the star animation runs completely independently of the game loop. If both ran on the same canvas, clearing the game canvas each frame (which we have to do so enemies don't ghost) would also wipe the stars, so we'd have to redraw all 200 of them inside the game loop every frame. Keeping them on a separate canvas means the star animation just runs in its own <code>requestAnimationFrame</code> loop and never interferes with game drawing calls at all.`
+      },
+      {
+        type: "q",
+        q: "Why do we set canvas.width = window.innerWidth and canvas.height = window.innerHeight?",
+        a: `A canvas has two separate sizing systems: its <strong>CSS display size</strong> (how big it looks on screen) and its <strong>internal pixel buffer size</strong> (how many actual pixels it draws into). If you only set CSS size, the drawing buffer stays at the HTML default of 300×150, and everything gets stretched and blurry. By setting <code>width</code> and <code>height</code> directly on the canvas element, we make the internal buffer match the real screen so nothing gets stretched or clipped.`
+      }
+    ]
+  },
+  {
+    id: "raf",
+    label: "requestAnimationFrame",
+    category: "Animation",
+    title: "requestAnimationFrame vs setInterval",
+    subtitle: "Why we use rAF and how the loop works",
+    qas: [
+      {
+        type: "q",
+        q: "Why use requestAnimationFrame instead of setInterval?",
+        a: `<code>requestAnimationFrame</code> (rAF) tells the browser to run our function right before the next screen repaint — typically 60 times per second on a 60Hz display. It has three advantages over <code>setInterval</code>: it automatically pauses when the browser tab is hidden (saving CPU), it syncs to the display's refresh rate so there's no tearing, and the browser can optimize it with hardware acceleration. <code>setInterval</code> fires on a fixed clock regardless of whether the screen is ready to paint, which wastes work and can cause jank.`
+      },
+      {
+        type: "q",
+        q: "How does the main loop actually keep going? It only calls itself once.",
+        a: `The function calls <code>requestAnimationFrame(loop)</code> at the end of each execution. This schedules itself to run again next frame. It's a self-scheduling pattern — each invocation registers the next one, creating a chain that continues until the page closes or the call stops being made. The first call to <code>loop()</code> at the bottom of the script starts the chain.`,
+        code: `function loop() {\n  update(); // advance all game state\n  draw();   // render the current frame\n  requestAnimationFrame(loop); // schedule the next frame\n}\nloop(); // kick off the chain`
+      }
+    ]
+  },
+  {
+    id: "state",
+    label: "Game State Machine",
+    category: "Architecture",
+    title: "State machine: title → playing → gameover",
+    subtitle: "Why we use a state variable and how it drives the game",
+    qas: [
+      {
+        type: "q",
+        q: "What is a state machine and why does this game use one?",
+        a: `A state machine is a pattern where a variable holds the current 'mode', and every part of the program checks that variable to decide what to do. Here <code>state</code> can be <code>"title"</code>, <code>"playing"</code>, or <code>"gameover"</code>. The <code>update()</code> function immediately returns if state isn't <code>"playing"</code>, and the <code>draw()</code> function renders different things per state. This is cleaner than scattering if-checks everywhere — you change the state once and the whole game responds correctly.`
+      },
+      {
+        type: "q",
+        q: "What triggers each state change?",
+        a: `<strong>title → playing:</strong> pressing Enter calls <code>init()</code>, which resets all variables and sets <code>state = "playing"</code>.<br><br><strong>playing → gameover:</strong> either an enemy bullet hits the player and lives drop to 0, or an enemy crosses the ground line (<code>enemy.y + enemy.h > H - 60</code>).<br><br><strong>gameover → playing:</strong> pressing Enter again calls <code>init()</code>, restarting the cycle.`
+      }
+    ]
+  },
+  {
+    id: "aabb",
+    label: "AABB Collision",
+    category: "Physics & Maths",
+    title: "AABB collision detection",
+    subtitle: "The four-condition rectangle overlap test",
+    qas: [
+      {
+        type: "q",
+        q: "What does AABB stand for and how does the collision check work?",
+        a: `AABB stands for Axis-Aligned Bounding Box. 'Axis-aligned' means the rectangles are always upright — never rotated — which is true for all our game objects. Two rectangles overlap <strong>only when none of the four non-overlap conditions are true.</strong> The four ways rectangles can NOT overlap are: A is entirely left of B, A is entirely right of B, A is entirely above B, or A is entirely below B. We negate all four and AND them together:`,
+        code: `// bullet.x > enemy.x            bullet isn't fully left\n// bullet.x < enemy.x + enemy.w   bullet isn't fully right\n// bullet.y > enemy.y            bullet isn't fully above\n// bullet.y < enemy.y + enemy.h   bullet isn't fully below\n\nif (bullet.x > enemy.x && bullet.x < enemy.x + enemy.w &&\n    bullet.y > enemy.y && bullet.y < enemy.y + enemy.h) {\n    // HIT!\n}`
+      },
+      {
+        type: "q",
+        q: "Why use AABB instead of a more precise collision check?",
+        a: `AABB is the cheapest possible overlap test — just four comparisons. At 60fps with potentially hundreds of bullets and enemies, this needs to run thousands of times per second. Circle-circle collision would require a <code>Math.sqrt()</code> per pair, and pixel-perfect collision would need reading individual pixels. For a fast-moving arcade game, AABB is accurate enough and far cheaper. The explosion check does use Pythagorean distance because radial blast behaviour genuinely needs a circle.`
+      },
+      {
+        type: "warn",
+        q: "Teacher trap: 'Why do you check bullet.x instead of the full bullet rectangle?'",
+        a: `The bullets are very thin (3px wide, 14px tall) and very fast. Using just the bullet's x/y point simplifies the check slightly but still works reliably because: (1) the bullet travels faster than it's wide, so a single-pixel check catches the hit within one frame, and (2) enemies are large targets. For a more accurate check you'd use full rectangle overlap on both sides. Worth acknowledging this tradeoff if asked.`
+      }
+    ]
+  },
+  {
+    id: "backwardloop",
+    label: "Backwards Loop for Splice",
+    category: "Arrays & Logic",
+    title: "Why we loop backwards when splicing",
+    subtitle: "The classic index-skip bug explained",
+    qas: [
+      {
+        type: "q",
+        q: "Why do all the removal loops go backwards (length-1 down to 0)?",
+        a: `When you remove an element from an array with <code>splice(i, 1)</code>, every element after index <code>i</code> shifts one position to the left. If you're looping forward and you remove index 3, what was index 4 is now index 3 — but your loop counter has already moved to 4, so you skip it entirely. Looping backwards avoids this entirely: removing an element only shifts indices <strong>after</strong> your current position, which you've already processed. Nothing ahead of you changes.`,
+        code: `// WRONG — can skip bullets\nfor (let i = 0; i < bullets.length; i++) {\n  if (outOfBounds) bullets.splice(i, 1); // next bullet shifts into i, gets skipped\n}\n\n// CORRECT — backwards\nfor (let i = bullets.length - 1; i >= 0; i--) {\n  if (outOfBounds) bullets.splice(i, 1); // safe, processed items shift behind us\n}`
+      }
+    ]
+  },
+  {
+    id: "cossin",
+    label: "cos/sin & atan2",
+    category: "Physics & Maths",
+    title: "Trigonometry: cos, sin, and atan2",
+    subtitle: "How aimed bullets and particle directions are calculated",
+    qas: [
+      {
+        type: "q",
+        q: "Why do we use Math.cos and Math.sin to set bullet velocity?",
+        a: `In canvas, velocity is split into two components: horizontal (<code>vx</code>) and vertical (<code>vy</code>). To make something move in a specific direction at a specific speed, we need to convert that direction (an angle) into an (x, y) velocity pair. This is exactly what <code>cos</code> and <code>sin</code> do: for any angle θ, <code>cos(θ)</code> gives the horizontal component and <code>sin(θ)</code> gives the vertical component of a unit vector (length 1) pointing in that direction. Multiplying by speed scales it to however fast we want.`,
+        code: `const angle = Math.atan2(player.y - shooter.y, player.x - shooter.x);\nconst speed = 3 + wave * 0.3;\nenemyBullets.push({\n  vx: Math.cos(angle) * speed * 0.4, // horizontal push, dampened\n  speed: speed                         // vertical speed stored separately\n});`
+      },
+      {
+        type: "q",
+        q: "What does Math.atan2 do and why use it instead of Math.atan?",
+        a: `<code>Math.atan2(dy, dx)</code> gives you the angle of the vector from one point to another — essentially 'which direction is this target from me?' It takes the vertical difference and horizontal difference as separate arguments. We use <code>atan2</code> instead of plain <code>atan</code> because <code>atan</code> can't distinguish between opposite quadrants (e.g. up-left vs down-right produce the same tangent), and it breaks when <code>dx</code> is zero. <code>atan2</code> handles all 360 degrees correctly with no edge cases.`
+      },
+      {
+        type: "q",
+        q: "Why is vx multiplied by 0.4 for enemy bullets?",
+        a: `Without the 0.4 damper, the horizontal velocity component would be equal to the vertical speed — meaning a bullet aimed sideways at 45 degrees would travel equally fast in both directions, making it nearly impossible to dodge. The 0.4 factor caps horizontal drift to 40% of the bullet's speed, so bullets always travel mostly downward and feel fair. It's a deliberate game-balance decision, not a maths requirement.`
+      },
+      {
+        type: "q",
+        q: "Why do we use a random angle for particles but atan2 for enemy bullets?",
+        a: `Different intent. Particles should burst in all directions from an explosion point — we want a random spread across 0 to 2π radians, so we use <code>Math.random() * Math.PI * 2</code>. Enemy bullets need to be <strong>aimed</strong> toward a specific target (the player), so we need the actual angle between shooter and player, which is what <code>atan2</code> calculates. Two different problems — one random, one precise.`
+      }
+    ]
+  },
+  {
+    id: "pythagoras",
+    label: "Pythagorean Distance",
+    category: "Physics & Maths",
+    title: "Explosion radius check with Pythagorean distance",
+    subtitle: "Why sqrt((dx)² + (dy)²) and not AABB",
+    qas: [
+      {
+        type: "q",
+        q: "Why does the explosion use Math.sqrt instead of the AABB check used elsewhere?",
+        a: `An explosion blast is circular — it radiates equally in all directions. AABB tests rectangles, which don't match that shape. To test 'is this enemy within a circle of radius R from the explosion center?' we need the actual straight-line distance between two points, which is the Pythagorean theorem: distance = √((x₂-x₁)² + (y₂-y₁)²). If that distance is less than the radius, the enemy is inside the blast.`,
+        code: `const dist = Math.sqrt((centerX - x) ** 2 + (centerY - y) ** 2);\nif (dist < radius) {\n  enemy.hp -= 1; // inside the blast circle\n}`
+      },
+      {
+        type: "q",
+        q: "Math.sqrt is slower than simple comparison — why not skip it?",
+        a: `You can skip the sqrt by comparing squared distances instead: <code>dx*dx + dy*dy < radius*radius</code>. That would be slightly more efficient. However the explosion only runs when a bullet hits, which is rare, so the performance difference is negligible. The <code>Math.sqrt</code> version is easier to read and reason about, so it was kept for clarity. If this were checking thousands of pairs per frame (like many bullets vs many enemies) the squared-distance optimisation would matter.`
+      }
+    ]
+  },
+  {
+    id: "mathsin",
+    label: "Math.sin for Pulsing",
+    category: "Physics & Maths",
+    title: "Math.sin for animations and glow pulses",
+    subtitle: "How sin() creates smooth oscillation",
+    qas: [
+      {
+        type: "q",
+        q: "Why use Math.sin for the shield pulse and power-up glow effects?",
+        a: `<code>Math.sin(x)</code> always returns a value between -1 and +1 that smoothly rises and falls like a wave. As we pass in a value that increases over time (like <code>Date.now() / 100</code> or <code>drop.pulse</code>), the output oscillates back and forth continuously. We then remap that -1 to +1 range to whatever range we actually need:`,
+        code: `// Shield pulse: maps to opacity range [0.2, 1.0]\nconst pulse = Math.sin(Date.now() / 100) * 0.4 + 0.6;\n// sin gives -1 to 1\n// * 0.4 shrinks to -0.4 to 0.4\n// + 0.6 shifts to  0.2 to 1.0\n\n// Power-up glow: maps to [0.4, 1.0]\nconst pulse = Math.sin(drop.pulse) * 0.3 + 0.7;`
+      },
+      {
+        type: "q",
+        q: "Why divide Date.now() by 100 for the shield, but use drop.pulse for power-up gems?",
+        a: `<code>Date.now()</code> returns milliseconds since the Unix epoch — a large number that increases very fast. Dividing by 100 slows the sine wave to about one complete cycle per 628ms (2π × 100ms), which looks like a smooth breathing effect. Power-up drops already have their own <code>pulse</code> counter that increments by 0.1 every frame in <code>moveDrops()</code>, so we use that instead — it's slightly cheaper than calling <code>Date.now()</code> again and is already frame-synced.`
+      }
+    ]
+  },
+  {
+    id: "hsl",
+    label: "HSL Color for Flame",
+    category: "Drawing",
+    title: "HSL color cycling for the engine flame",
+    subtitle: "Why hsl() beats rgba() for animated color",
+    qas: [
+      {
+        type: "q",
+        q: "Why is the engine flame drawn with an HSL color string instead of a normal hex or rgba?",
+        a: `HSL (Hue, Saturation, Lightness) lets you animate color by changing just the <strong>hue</strong> number. Hue is a 0–360 degree color wheel — 0/360 is red, 60 is yellow, 120 is green, etc. By cycling the hue between 20 (orange-red) and 80 (yellow), we get a flickering flame effect without manually calculating RGB values:`,
+        code: `// (Date.now() / 5) % 60  cycles from 0–60 about 12 times per second\n// + 20 shifts into the orange-to-yellow range (20–80 on the hue wheel)\nctx.fillStyle = \`hsl(\${(Date.now() / 5) % 60 + 20}, 100%, 60%)\`;\n\n// 100% saturation = fully vivid color\n// 60% lightness = not washed out, not too dark`
+      },
+      {
+        type: "q",
+        q: "Why add Math.random() to the flame's ellipse radius?",
+        a: `The ellipse vertical radius is <code>10 + Math.random() * 5</code> — so between 10 and 15 pixels, different every single frame. This gives the flame a jittery, uneven look that mimics how real fire flickers. Without it, the flame would be a perfectly still shape that only changes color, which looks very artificial. The randomness is intentional, not a mistake.`
+      }
+    ]
+  },
+  {
+    id: "drawing",
+    label: "Drawing Shapes (paths)",
+    category: "Drawing",
+    title: "Canvas path drawing: moveTo, lineTo, arc, ellipse",
+    subtitle: "How all the ship and enemy shapes are built",
+    qas: [
+      {
+        type: "q",
+        q: "How does canvas path drawing work — what's the sequence of calls?",
+        a: `Canvas drawing uses a 'pen path' model: you first describe the shape, then fill or stroke it. The sequence is: <code>ctx.beginPath()</code> (reset the current path), a series of <code>moveTo</code>/<code>lineTo</code>/<code>arc</code>/<code>ellipse</code> calls to define the shape, then <code>ctx.fill()</code> or <code>ctx.stroke()</code> to actually render it. Nothing appears on screen until that final fill/stroke call.`
+      },
+      {
+        type: "q",
+        q: "Why are the ship's coordinates written as fractions of player.w and player.h, not fixed numbers?",
+        a: `Writing coordinates as fractions (like <code>x + w * 0.7</code>, <code>y + h * 0.85</code>) makes the shape scale correctly with the player's bounding box. If you used fixed pixel numbers, the visual shape wouldn't match the collision box when sizes change. Fractions tie the drawing to the object's actual dimensions — the shape is always proportional and always inside the hitbox.`
+      },
+      {
+        type: "q",
+        q: "What are the arguments to ctx.arc()?",
+        a: `<code>ctx.arc(cx, cy, radius, startAngle, endAngle)</code><br><br><strong>cx, cy</strong> — center point of the circle<br><strong>radius</strong> — how big the circle is in pixels<br><strong>startAngle</strong> — where to begin drawing, in radians from the 3 o'clock position<br><strong>endAngle</strong> — where to stop. Using 0 to <code>Math.PI * 2</code> (0 to 6.28) draws a complete circle because 2π radians = 360°.`
+      },
+      {
+        type: "q",
+        q: "What are the arguments to ctx.ellipse()?",
+        a: `<code>ctx.ellipse(cx, cy, rx, ry, rotation, startAngle, endAngle)</code><br><br><strong>cx, cy</strong> — center point<br><strong>rx</strong> — horizontal radius (width)<br><strong>ry</strong> — vertical radius (height)<br><strong>rotation</strong> — tilt of the entire ellipse in radians (0 = upright)<br><strong>startAngle / endAngle</strong> — same as arc(). Using 0 to 2π draws the full ellipse.`
+      },
+      {
+        type: "q",
+        q: "What is quadraticCurveTo and why is it used for the elite enemy's tentacles?",
+        a: `<code>ctx.quadraticCurveTo(cpx, cpy, x, y)</code> draws a curved line from the current point to <code>(x, y)</code>, with <code>(cpx, cpy)</code> acting as a magnetic pull point that bends the line. The tentacle animation alternates the control point's Y position between two values based on <code>enemy.frame</code>, making the curve tighter or looser each frame — giving the illusion of a swimming/pulsing motion.`
+      }
+    ]
+  },
+  {
+    id: "powerup",
+    label: "Power-up Timer System",
+    category: "Game Systems",
+    title: "Power-up countdown timers",
+    subtitle: "How power-ups activate, tick down, and expire",
+    qas: [
+      {
+        type: "q",
+        q: "How does the power-up system work mechanically?",
+        a: `Each power-up is just a number in the <code>powerups</code> object. When picked up, it's set to <code>powerUpDuration</code> (600). Each frame, <code>tickPowerups()</code> subtracts 1. When it reaches 0, the power-up is inactive. Any game system that cares about a power-up just checks <code>if (powerups.shield > 0)</code> — greater than zero means active. It's the simplest possible timer system.`,
+        code: `// Activation\npowerups[drop.type] = powerUpDuration; // 600 frames = ~10 seconds\n\n// Every frame\nfunction tickPowerups() {\n  for (const k in powerups) {\n    if (powerups[k] > 0) powerups[k]--; // count down toward 0\n  }\n}`
+      },
+      {
+        type: "q",
+        q: "Why 600 frames for the power-up duration? Where does that number come from?",
+        a: `The game runs at approximately 60 frames per second (the rate requestAnimationFrame targets on a 60Hz display). 600 frames ÷ 60 fps = 10 seconds. The comment in the code says exactly this. The progress bar on the HUD shows <code>frames / powerUpDuration</code> as a fraction, which shrinks from 1.0 (full) to 0.0 (empty) over those 10 seconds.`
+      }
+    ]
+  },
+  {
+    id: "particles",
+    label: "Particle System",
+    category: "Game Systems",
+    title: "Particle explosion system",
+    subtitle: "How particles are spawned, updated, and removed",
+    qas: [
+      {
+        type: "q",
+        q: "How does the particle system create a burst effect?",
+        a: `<code>spawnParticles</code> creates N particle objects at the impact point. Each one gets a random angle (0 to 2π) and a random speed (1 to 4). The velocity is decomposed into <code>vx</code> and <code>vy</code> using <code>cos</code> and <code>sin</code>. Every frame, each particle adds its velocity to its position, adds a tiny gravity increment to vy, and subtracts 0.03 from <code>life</code>. When <code>life</code> hits 0 the particle is removed. The canvas uses <code>globalAlpha = particle.life</code> to make particles fade as they age.`,
+        code: `function spawnParticles(x, y, color, amount = 12) {\n  for (let i = 0; i < amount; i++) {\n    const angle = Math.random() * Math.PI * 2; // random direction\n    const speed = Math.random() * 3 + 1;\n    particles.push({\n      vx: Math.cos(angle) * speed, // horizontal component\n      vy: Math.sin(angle) * speed, // vertical component\n      life: 1  // fades to 0 over ~33 frames\n    });\n  }\n}`
+      },
+      {
+        type: "q",
+        q: "Why add 0.05 to vy every frame in updateParticles?",
+        a: `This simulates gravity. Without it, particles would fly in perfectly straight lines forever. Adding a small constant to the downward velocity each frame means particles that go upward slow down, stop, and fall back — and particles that go downward accelerate. It's physically realistic and makes explosions look natural. The 0.05 value was chosen because it's subtle enough not to overwhelm fast particles but visible enough to curve them noticeably.`
+      }
+    ]
+  },
+  {
+    id: "waves",
+    label: "Wave & Boss Spawning",
+    category: "Game Systems",
+    title: "Wave spawning, grid scaling, boss waves",
+    subtitle: "How difficulty increases automatically",
+    qas: [
+      {
+        type: "q",
+        q: "How does the game get harder each wave without any hardcoded difficulty settings?",
+        a: `Several values are calculated from the <code>wave</code> number directly:<br><br><strong>Enemy speed:</strong> <code>0.4 + wave * 0.15</code> — grows by 0.15 each wave<br><strong>Grid size:</strong> <code>rows = Math.min(4, 2 + Math.floor(wave / 2))</code> and <code>cols = Math.min(10, 6 + wave)</code> — more enemies each wave, capped to fit the screen<br><strong>Shoot interval:</strong> <code>Math.max(30, 90 - wave * 8)</code> — fires more frequently, never faster than every 30 frames<br><strong>Bullet speed:</strong> <code>3 + wave * 0.3</code> — bullets get faster too`
+      },
+      {
+        type: "q",
+        q: "Why does every 5th wave have a boss instead of a formation?",
+        a: `It's a deliberate pacing rhythm — give the player a regular climax moment. The check <code>wave % 5 === 0</code> uses the modulo operator, which gives the remainder of wave ÷ 5. Wave 5, 10, 15, 20... all give a remainder of 0. Boss hp scales with wave: <code>10 + wave * 2</code>, so later bosses are tougher. After beating the boss the wave counter increments normally and the regular formation grid resumes.`
+      },
+      {
+        type: "q",
+        q: "Why use Math.min when calculating rows and columns?",
+        a: `<code>Math.min(4, 2 + Math.floor(wave / 2))</code> caps the rows at 4 no matter how high the wave goes. Without the cap, wave 20 would try to spawn 12 rows of enemies — far too many to fit on screen and completely unplayable. <code>Math.min</code> lets the formula grow naturally in early waves while preventing it from ever exceeding a reasonable maximum.`
+      },
+      {
+        type: "q",
+        q: "How does the formation step down like Space Invaders?",
+        a: `After moving all enemies sideways each frame, we check if <em>any</em> enemy has touched either side wall using <code>enemies.some(e => e.x < 5 || e.x + e.w > W - 5)</code>. If so, we flip <code>enemyDir</code> (1 becomes -1 or vice versa) and loop through <em>all</em> enemies adding 16 to their y coordinate. The whole formation drops as one unit and reverses direction — exactly the classic Space Invaders behaviour.`
+      }
+    ]
+  },
+  {
+    id: "localStorage",
+    label: "localStorage High Score",
+    category: "Browser APIs",
+    title: "Persistent high score with localStorage",
+    subtitle: "How the best score survives page refreshes",
+    qas: [
+      {
+        type: "q",
+        q: "How does the high score survive when you refresh or close the page?",
+        a: `We use the browser's <code>localStorage</code> API, which stores small pieces of text that persist across sessions. On load, we read with <code>localStorage.getItem("spaceBestScore")</code>. Whenever the player beats the record, we write with <code>localStorage.setItem("spaceBestScore", best)</code>. It's tied to the browser and domain, so it persists indefinitely until manually cleared.`
+      },
+      {
+        type: "q",
+        q: "Why wrap the localStorage read in parseInt() and add || 0?",
+        a: `<code>localStorage</code> stores everything as a string. <code>getItem</code> returns <code>null</code> if the key doesn't exist yet (first ever play). <code>parseInt(null)</code> returns <code>NaN</code> (Not a Number). The <code>|| 0</code> fallback uses the fact that NaN is falsy in JavaScript — so <code>NaN || 0</code> evaluates to <code>0</code>, giving us a clean number to start with.`,
+        code: `best = parseInt(localStorage.getItem("spaceBestScore")) || 0;\n// First visit: getItem returns null → parseInt(null) = NaN → NaN || 0 = 0\n// Return visit: getItem returns "1250" → parseInt("1250") = 1250`
+      }
+    ]
+  },
+  {
+    id: "roundrect",
+    label: "Custom roundRect()",
+    category: "Drawing",
+    title: "Manual rounded rectangle path",
+    subtitle: "Why we built our own instead of using a built-in",
+    qas: [
+      {
+        type: "q",
+        q: "Why is there a custom roundRect function? Doesn't canvas have that built in?",
+        a: `Canvas does have <code>ctx.roundRect()</code> — but it's a relatively recent addition and wasn't supported in older browsers. Writing it manually with <code>quadraticCurveTo</code> at each corner guarantees it works everywhere. Each corner is constructed as: a straight line along the edge (stopping short by the radius), then a quadratic curve around the corner using the actual corner point as the control point and the start of the next edge as the destination.`
+      },
+      {
+        type: "q",
+        q: "Why can 'r' be either a number or an array?",
+        a: `The function signature handles two cases. A single number applies the same radius to all four corners. An array <code>[topLeft, topRight, bottomRight, bottomLeft]</code> allows mixed radii — for example the HUD color swatch uses <code>[5, 0, 0, 5]</code> to round only the left corners, making it appear flush against the right-side card border. The check <code>if (typeof r === "number") r = [r, r, r, r]</code> normalises both cases into the same array format before drawing.`
+      }
+    ]
+  },
+  {
+    id: "ctxsave",
+    label: "ctx.save() and ctx.restore()",
+    category: "Drawing",
+    title: "Why we save and restore the canvas state",
+    subtitle: "Preventing drawing settings from leaking",
+    qas: [
+      {
+        type: "q",
+        q: "What does ctx.save() and ctx.restore() actually do, and why is it important?",
+        a: `<code>ctx.save()</code> pushes the current canvas settings — fill style, stroke style, global alpha, shadow blur, line width, transforms — onto a stack. <code>ctx.restore()</code> pops the last saved state back. Without this, setting <code>ctx.shadowBlur = 20</code> for the boss would leave the blur active for everything drawn afterward. Every draw function wraps itself in save/restore so its settings don't leak into the next draw call.`
+      }
+    ]
+  }
+];
+
+const categoryOrder = ["Setup", "Animation", "Architecture", "Physics & Maths", "Drawing", "Arrays & Logic", "Game Systems", "Browser APIs"];
+
+function buildNav() {
+  const nav = document.getElementById('nav');
+  const grouped = {};
+  topics.forEach(t => {
+    if (!grouped[t.category]) grouped[t.category] = [];
+    grouped[t.category].push(t);
+  });
+
+  categoryOrder.forEach(cat => {
+    if (!grouped[cat]) return;
+    const label = document.createElement('div');
+    label.className = 'section-label';
+    label.textContent = cat;
+    nav.appendChild(label);
+
+    grouped[cat].forEach(t => {
+      const btn = document.createElement('button');
+      btn.textContent = t.label;
+      btn.dataset.id = t.id;
+      btn.addEventListener('click', () => showTopic(t.id));
+      nav.appendChild(btn);
+    });
+  });
+}
+
+function buildTopics() {
+  const container = document.getElementById('topics');
+  topics.forEach((t, ti) => {
+    const div = document.createElement('div');
+    div.className = 'topic';
+    div.id = 'topic-' + t.id;
+
+    let html = `<div class="topic-header">
+      <div class="topic-number">Topic ${ti + 1} of ${topics.length}</div>
+      <h2>${t.title}</h2>
+      <div class="subtitle">${t.subtitle}</div>
+    </div>`;
+
+    t.qas.forEach((qa, qi) => {
+      const isWarn = qa.type === 'warn';
+      const iconType = isWarn ? 'w' : qi === 0 ? 'q' : 'q';
+      const iconText = isWarn ? '⚠' : 'Q';
+      const cls = isWarn ? ' warn' : '';
+
+      html += `<div class="q-block${cls}" id="q-${t.id}-${qi}">
+        <div class="q-head" onclick="toggleQ('q-${t.id}-${qi}')">
+          <span class="q-icon ${iconType}">${iconText}</span>
+          <span class="q-text">${qa.q}</span>
+          <span class="q-arrow">▶</span>
+        </div>
+        <div class="q-body">
+          <div class="answer-text">${qa.a}</div>`;
+
+      if (qa.code) {
+        html += `<pre>${qa.code.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>`;
+      }
+
+      html += `</div></div>`;
+    });
+
+    html += `<div class="nav-footer">`;
+    if (ti > 0) {
+      html += `<button class="nav-btn" onclick="showTopic('${topics[ti-1].id}')">← ${topics[ti-1].label}</button>`;
+    }
+    if (ti < topics.length - 1) {
+      html += `<button class="nav-btn primary" onclick="showTopic('${topics[ti+1].id}')">Next: ${topics[ti+1].label} →</button>`;
+    }
+    html += `</div>`;
+
+    div.innerHTML = html;
+    container.appendChild(div);
+  });
+}
+
+function toggleQ(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+let currentIndex = 0;
+function showTopic(id) {
+  document.querySelectorAll('.topic').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+
+  const el = document.getElementById('topic-' + id);
+  if (el) el.classList.add('active');
+
+  const navBtn = document.querySelector(`nav button[data-id="${id}"]`);
+  if (navBtn) { navBtn.classList.add('active'); navBtn.scrollIntoView({ block: 'nearest' }); }
+
+  currentIndex = topics.findIndex(t => t.id === id);
+  const pct = ((currentIndex + 1) / topics.length * 100).toFixed(0);
+  document.getElementById('progress').style.width = pct + '%';
+
+  document.getElementById('main').scrollTop = 0;
+}
+
+buildNav();
+buildTopics();
+showTopic(topics[0].id);
+</script>
+
+</body>
+</html>
